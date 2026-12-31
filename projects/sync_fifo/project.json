@@ -1,0 +1,14 @@
+{
+  "top": "sync_fifo",
+  "spec": "spec.md",
+  "rtl": ["rtl/*.v"],
+  "tb": ["tb/tb_*.sv"],
+  "sdc": "constraints/sync_fifo.sdc",
+  "liberty": "lib/demo.lib",
+  "seeds": [1, 7, 42],
+  "coverage_min": 90,
+  "formal_depth": 20,
+  "wns_min": 0.0,
+  "async_inputs": [],
+  "cdc_waivers": []
+}

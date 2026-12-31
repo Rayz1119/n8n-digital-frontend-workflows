@@ -1,0 +1,590 @@
+{
+  "id": "icFrontendFlow01",
+  "name": "n8n-digital-frontend-workflows",
+  "nodes": [
+    {
+      "id": "n00",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n01",
+      "name": "Manual Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p",
+              "name": "project",
+              "value": "sync_fifo",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n02",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        220,
+        220
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "n8n-digital-frontend-workflows",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "webhookId": "n8n-digital-frontend-workflows"
+    },
+    {
+      "id": "n03",
+      "name": "Validate Parameters",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst project = String((input.body ?? input).project ?? '');\n// The project name is interpolated into a shell command, so validate it strictly.\nif (!/^[A-Za-z0-9_-]{1,64}$/.test(project)) throw new Error('Invalid project name: ' + project);\nconst run_id = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '_' + $execution.id;\nconst cmd = `python3 /work/scripts/flow.py --project ${project} --run-id ${run_id}`;\nreturn [{ json: { project, run_id, cmd } }];"
+      }
+    },
+    {
+      "id": "n04",
+      "name": "01 Spec and Input Check",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} init",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n05",
+      "name": "02 Lint",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} lint",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n06",
+      "name": "03 CDC Check",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} cdc",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n07",
+      "name": "04 Simulation and Coverage",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} sim",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n08",
+      "name": "05 Formal Verification",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} formal",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n09",
+      "name": "06 Logic Synthesis",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        660,
+        220
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} synth",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n10",
+      "name": "07 Equivalence Check",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        880,
+        220
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} lec",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n11",
+      "name": "08 Gate-Level Simulation",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        220
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} gls",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n12",
+      "name": "09 DFT Check",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        220
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} dft",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n13",
+      "name": "10 STA and Power",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        220
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} sta",
+        "executeOnce": true
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "n14",
+      "name": "11 Signoff Report and Handoff",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        440
+      ],
+      "parameters": {
+        "command": "={{ $('Validate Parameters').first().json.cmd }} report",
+        "executeOnce": true
+      }
+    },
+    {
+      "id": "n15",
+      "name": "Parse Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        440
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: JSON.parse($input.first().json.stdout.trim().split('\\n').pop()) }];"
+      }
+    },
+    {
+      "id": "n16",
+      "name": "Passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "PASS",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "n17",
+      "name": "Signoff Passed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        340
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "n18",
+      "name": "Signoff Failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        540
+      ],
+      "parameters": {
+        "errorMessage": "=Signoff failed. Report: {{ $json.summary }}; first failing stage: {{ $json.failed && $json.failed.length ? $json.failed[0].stage : 'unknown' }}"
+      }
+    },
+    {
+      "id": "n19",
+      "name": "Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -280
+      ],
+      "parameters": {
+        "width": 600,
+        "height": 200,
+        "content": "## n8n-digital-frontend-workflows\nChange project: edit [Manual Parameters] or POST {\"project\":\"xxx\"}\nAny failing stage jumps straight to the report; later stages do not run.\nReports and handoff packages: /work/runs/<project>/<run_id>/\nAutomated tests: python3 -m unittest discover -s tests -v\nReports are written as summary.md and summary.json.\n"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Manual Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Parameters": {
+      "main": [
+        [
+          {
+            "node": "Validate Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Parameters": {
+      "main": [
+        [
+          {
+            "node": "01 Spec and Input Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "01 Spec and Input Check": {
+      "main": [
+        [
+          {
+            "node": "02 Lint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 Lint": {
+      "main": [
+        [
+          {
+            "node": "03 CDC Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 CDC Check": {
+      "main": [
+        [
+          {
+            "node": "04 Simulation and Coverage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 Simulation and Coverage": {
+      "main": [
+        [
+          {
+            "node": "05 Formal Verification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 Formal Verification": {
+      "main": [
+        [
+          {
+            "node": "06 Logic Synthesis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06 Logic Synthesis": {
+      "main": [
+        [
+          {
+            "node": "07 Equivalence Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07 Equivalence Check": {
+      "main": [
+        [
+          {
+            "node": "08 Gate-Level Simulation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08 Gate-Level Simulation": {
+      "main": [
+        [
+          {
+            "node": "09 DFT Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "09 DFT Check": {
+      "main": [
+        [
+          {
+            "node": "10 STA and Power",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10 STA and Power": {
+      "main": [
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "11 Signoff Report and Handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11 Signoff Report and Handoff": {
+      "main": [
+        [
+          {
+            "node": "Parse Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Result": {
+      "main": [
+        [
+          {
+            "node": "Passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passed?": {
+      "main": [
+        [
+          {
+            "node": "Signoff Passed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Signoff Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

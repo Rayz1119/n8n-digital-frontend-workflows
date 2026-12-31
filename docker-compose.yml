@@ -1,0 +1,24 @@
+services:
+  n8n-eda:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"      # Local access only; Execute Command runs arbitrary commands, never expose publicly
+    environment:
+      NODES_EXCLUDE: "[]"          # Enable the Execute Command node that n8n 2.x disables by default
+      N8N_SECURE_COOKIE: "false"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # Optional: AI diagnosis on failure
+    volumes:
+      - n8n_data:/home/ubuntu/.n8n
+      - ./scripts:/work/scripts:ro
+      - ./lib:/work/lib:ro
+      - ./projects:/work/projects:ro
+      - ./runs:/work/runs
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:5678/healthz', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+volumes:
+  n8n_data:
